@@ -13,7 +13,9 @@ import {
 import Sidebar from '../components/Sidebar';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
-const API_URL = 'http://localhost:5000/api/ai/civic-memory';
+import { API_URL as API_BASE } from '../config/api';
+
+const API_URL = `${API_BASE}/ai/civic-memory`;
 
 function getSavedUser() {
   try {

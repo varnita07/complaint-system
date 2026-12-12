@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 
-const API_URL = 'http://localhost:5000/api/complaints/admin/monthly-report';
+import { API_URL as API_BASE } from '../config/api';
+
+const API_URL = `${API_BASE}/complaints/admin/monthly-report`;
 
 function getCurrentMonthString() {
   const now = new Date();

@@ -13,7 +13,9 @@ import {
   Trash2
 } from 'lucide-react';
 
-const API_URL = 'http://localhost:5000/api/notifications';
+import { API_URL as API_BASE } from '../config/api';
+
+const API_URL = `${API_BASE}/notifications`;
 
 function Notifications() {
   const { t, i18n } = useTranslation();

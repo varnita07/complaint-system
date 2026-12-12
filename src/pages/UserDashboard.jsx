@@ -27,9 +27,10 @@ import {
 } from 'lucide-react';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
-const API_URL = 'http://localhost:5000/api/complaints/my-complaints';
-const PROFILE_API = 'http://localhost:5000/api/profile/me';
-const BACKEND_URL = 'http://localhost:5000';
+import { API_URL as API_BASE, BACKEND_URL } from '../config/api';
+
+const API_URL = `${API_BASE}/complaints/my-complaints`;
+const PROFILE_API = `${API_BASE}/profile/me`;
 
 function UserDashboard() {
   const navigate = useNavigate();

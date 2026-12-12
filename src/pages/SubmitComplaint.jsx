@@ -35,7 +35,7 @@ import {
   getPriorityBadgeStyle
 } from '../utils/complaintHelpers';
 
-const API_URL = 'http://localhost:5000/api';
+import { API_URL } from '../config/api';
 
 function SubmitComplaint() {
   const { i18n } = useTranslation();

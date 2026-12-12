@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import Sidebar from '../components/Sidebar';
+import { API_URL as API_BASE } from '../config/api';
 
 import {
   FileText,
@@ -56,19 +57,19 @@ function AdminDashboard() {
           loginResponse,
           escalationResponse
         ] = await Promise.all([
-          fetch('http://localhost:5000/api/complaints/admin/dashboard-stats', {
+          fetch(`${API_BASE}/complaints/admin/dashboard-stats`, {
             headers
           }),
 
-          fetch('http://localhost:5000/api/complaints/admin/all', {
+          fetch(`${API_BASE}/complaints/admin/all`, {
             headers
           }),
 
-          fetch('http://localhost:5000/api/login-activities', {
+          fetch(`${API_BASE}/login-activities`, {
             headers
           }),
 
-          fetch('http://localhost:5000/api/complaints/admin/escalations', {
+          fetch(`${API_BASE}/complaints/admin/escalations`, {
             headers
           })
         ]);

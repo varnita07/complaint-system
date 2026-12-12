@@ -16,7 +16,9 @@ import {
   RefreshCw
 } from 'lucide-react';
 
-const API_URL = 'http://localhost:5000/api/auth';
+import { API_URL as API_BASE } from '../config/api';
+
+const API_URL = `${API_BASE}/auth`;
 
 function ForgotPassword() {
   const navigate = useNavigate();

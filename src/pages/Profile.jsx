@@ -18,8 +18,9 @@ import {
   LoaderCircle
 } from 'lucide-react';
 
-const API_BASE = 'http://localhost:5000/api/profile';
-const SERVER_URL = 'http://localhost:5000';
+import { API_URL, BACKEND_URL as SERVER_URL } from '../config/api';
+
+const API_BASE = `${API_URL}/profile`;
 
 function Profile() {
   const { t, i18n } = useTranslation();

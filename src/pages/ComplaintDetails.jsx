@@ -25,8 +25,7 @@ import {
 } from 'lucide-react';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
-const API_URL = 'http://localhost:5000/api';
-const BACKEND_URL = 'http://localhost:5000';
+import { API_URL, BACKEND_URL } from '../config/api';
 
 function ComplaintDetails() {
   const { id } = useParams();

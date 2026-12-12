@@ -12,7 +12,9 @@ import {
   LoaderCircle
 } from 'lucide-react';
 
-const HELP_CHAT_API = 'http://localhost:5000/api/ai/help-chat';
+import { API_URL } from '../config/api';
+
+const HELP_CHAT_API = `${API_URL}/ai/help-chat`;
 
 function getCurrentRole() {
   try {

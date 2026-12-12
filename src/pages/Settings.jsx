@@ -19,7 +19,9 @@ import {
   LoaderCircle
 } from 'lucide-react';
 
-const PROFILE_API = 'http://localhost:5000/api/profile';
+import { API_URL } from '../config/api';
+
+const PROFILE_API = `${API_URL}/profile`;
 
 const DEFAULT_NOTIFICATIONS = {
   email: true,

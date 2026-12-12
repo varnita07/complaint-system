@@ -25,6 +25,7 @@ import {
   Upload
 } from 'lucide-react';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
+import { BACKEND_URL } from '../config/api';
 
 function ManageComplaints() {
   const { t, i18n } = useTranslation();
@@ -36,8 +37,6 @@ function ManageComplaints() {
   const [error, setError] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
   const [uploadingResolutionId, setUploadingResolutionId] = useState(null);
-
-  const BACKEND_URL = 'http://localhost:5000';
 
   // Generate complete image URL
   const getImageUrl = (image) => {

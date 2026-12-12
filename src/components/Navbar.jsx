@@ -5,8 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 
 import civicCareLogo from '../assets/images/civiccare - logo.png';
-
-const BACKEND_URL = 'http://localhost:5000';
+import { BACKEND_URL } from '../config/api';
 
 function getSavedUser() {
   try {

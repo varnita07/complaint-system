@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
+import { API_URL } from '../config/api';
 
 import {
   Search,
@@ -39,7 +40,7 @@ function TrackComplaint() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/complaints/track/${encodeURIComponent(complaintId.trim())}`,
+        `${API_URL}/complaints/track/${encodeURIComponent(complaintId.trim())}`,
         {
           method: 'GET',
           headers: {

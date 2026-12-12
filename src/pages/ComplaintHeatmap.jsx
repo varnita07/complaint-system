@@ -14,7 +14,9 @@ import {
 import Sidebar from '../components/Sidebar';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
-const API_URL = 'http://localhost:5000/api/complaints/admin/heatmap';
+import { API_URL as API_BASE } from '../config/api';
+
+const API_URL = `${API_BASE}/complaints/admin/heatmap`;
 
 function getHeatCardStyle(intensity) {
   if (intensity >= 75) {
