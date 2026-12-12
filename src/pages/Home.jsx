@@ -48,24 +48,24 @@ function Home() {
     <div className="overflow-hidden bg-[#FFF3E6] text-[#513B32]">
 
       {/* HERO SECTION */}
-      <section className="relative px-6 py-16 md:py-24">
+      <section className="relative px-4 sm:px-6 py-10 sm:py-16 md:py-24">
 
         <div className="pointer-events-none absolute -right-24 -top-20 h-80 w-80 rounded-full bg-[#F4B8A4]/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-[#C8D9D0]/50 blur-3xl" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 md:gap-14 md:grid-cols-2">
 
           <motion.div
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#C8D9D0] bg-[#FFFDF9] px-5 py-3 text-sm font-semibold text-[#355E4B] shadow-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#C8D9D0] bg-[#FFFDF9] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-semibold text-[#355E4B] shadow-sm">
               <Sparkles size={17} />
               {t('homeHeroBadge')}
             </span>
 
-            <h1 className="mt-8 text-4xl font-extrabold leading-tight md:text-6xl">
+            <h1 className="mt-6 sm:mt-8 text-3xl sm:text-4xl font-extrabold leading-tight md:text-5xl lg:text-6xl">
               {t('heroLine1')}
               <span className="block text-[#355E4B]">{t('heroLine2')}</span>
               <span className="mt-2 block text-[#D58D77]">
@@ -112,9 +112,9 @@ function Home() {
             className="relative mx-auto w-full max-w-lg"
           >
 
-            <div className="relative rounded-[40px] bg-[#C8D9D0] p-5 shadow-xl md:p-8">
+            <div className="relative rounded-3xl sm:rounded-[40px] bg-[#C8D9D0] p-4 sm:p-5 shadow-xl md:p-8">
 
-              <div className="rounded-[30px] bg-[#FFFDF9] p-6 shadow-sm md:p-8">
+              <div className="rounded-2xl sm:rounded-[30px] bg-[#FFFDF9] p-5 sm:p-6 shadow-sm md:p-8">
 
                 <div className="flex items-center gap-4">
                   <div className="rounded-2xl bg-[#B9C9D8] p-4 text-[#355E4B]">
@@ -222,7 +222,7 @@ function Home() {
       </section>
 
       {/* STATISTICS */}
-      <section className="px-6 py-16">
+      <section className="px-4 sm:px-6 py-12 sm:py-16">
         <div className="mx-auto max-w-7xl">
 
           <div className="mb-10 text-center">
@@ -276,7 +276,7 @@ function Home() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="bg-[#C8D9D0]/40 px-6 py-20">
+      <section className="bg-[#C8D9D0]/40 px-4 sm:px-6 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl">
 
           <div className="mb-14 text-center">
@@ -323,7 +323,7 @@ function Home() {
       </section>
 
       {/* FEATURES */}
-      <section className="px-6 py-20">
+      <section className="px-4 sm:px-6 py-14 sm:py-20">
         <div className="mx-auto max-w-7xl">
 
           <div className="mb-14 text-center">
@@ -374,12 +374,12 @@ function Home() {
       </section>
 
       {/* CALL TO ACTION */}
-      <section className="px-6 py-20">
-        <div className="mx-auto max-w-6xl overflow-hidden rounded-[40px] bg-[#355E4B] px-7 py-16 text-center text-white shadow-xl md:px-16">
+      <section className="px-4 sm:px-6 py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl sm:rounded-[40px] bg-[#355E4B] px-5 sm:px-7 py-12 sm:py-16 text-center text-white shadow-xl md:px-16">
 
           <div className="mb-6 text-5xl">🌷</div>
 
-          <h2 className="text-3xl font-extrabold md:text-5xl">
+          <h2 className="text-2xl sm:text-3xl font-extrabold md:text-5xl">
             {t('togetherBuildCity')}
             <span className="block text-[#F5D99B]">
               {t('betterCity')}

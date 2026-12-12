@@ -5,9 +5,9 @@ function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-slate-950 text-white px-8 pt-12 pb-6">
+    <footer className="bg-slate-950 text-white px-4 sm:px-8 pt-12 pb-6">
 
-      <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-10">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10">
 
         {/* Brand Information */}
         <div>
@@ -58,7 +58,7 @@ function Footer() {
             {t('contactInformation')}
           </h3>
 
-          <p className="text-gray-400 mb-3">
+          <p className="text-gray-400 mb-3 break-all">
             📧 support@complaintportal.com
           </p>
 
