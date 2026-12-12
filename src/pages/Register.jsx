@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
@@ -34,6 +34,11 @@ function Register() {
     confirmPassword: ''
   });
 
+  // Wake up Render backend while user fills registration form
+  useEffect(() => {
+    fetch(`${API_URL}/health`).catch(() => {});
+  }, []);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -65,7 +70,7 @@ function Register() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_URL}/auth/register`, {
+      const payload = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -76,7 +81,19 @@ function Register() {
           phone: formData.mobile,
           password: formData.password
         })
-      });
+      };
+
+      let response;
+      try {
+        response = await fetch(`${API_URL}/auth/register`, payload);
+      } catch (firstErr) {
+        if (firstErr instanceof TypeError) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          response = await fetch(`${API_URL}/auth/register`, payload);
+        } else {
+          throw firstErr;
+        }
+      }
 
       const data = await response.json();
 
