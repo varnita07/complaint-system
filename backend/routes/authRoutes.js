@@ -5,6 +5,7 @@ const {
     registerUser,
     loginUser,
     googleLogin,
+    getGoogleConfig,
     sendResetOtp,
     resetPassword
 } = require('../controllers/authController');
@@ -16,6 +17,9 @@ router.post('/register', registerUser);
 
 // User Login
 router.post('/login', loginUser);
+
+// Google OAuth Config
+router.get('/google-config', getGoogleConfig);
 
 // Google OAuth Login
 router.post('/google', googleLogin);

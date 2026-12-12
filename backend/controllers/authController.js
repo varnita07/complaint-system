@@ -398,6 +398,15 @@ const resetPassword = async (req, res) => {
 };
 
 
+// GOOGLE OAUTH CONFIG (Public Client ID)
+const getGoogleConfig = (req, res) => {
+    return res.status(200).json({
+        success: true,
+        clientId: process.env.GOOGLE_CLIENT_ID || ''
+    });
+};
+
+
 // GOOGLE OAUTH LOGIN / REGISTER
 const googleLogin = async (req, res) => {
     try {
@@ -539,6 +548,7 @@ module.exports = {
     registerUser,
     loginUser,
     googleLogin,
+    getGoogleConfig,
     sendResetOtp,
     resetPassword
 };

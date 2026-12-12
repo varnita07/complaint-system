@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LoaderCircle } from 'lucide-react';
 import { API_URL } from '../config/api';
 
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const ENV_GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
 export default function GoogleAuthButton({ onError }) {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ export default function GoogleAuthButton({ onError }) {
   const isHindi = i18n.language.startsWith('hi');
 
   const buttonContainerRef = useRef(null);
+  const [clientId, setClientId] = useState(ENV_GOOGLE_CLIENT_ID);
   const [loading, setLoading] = useState(false);
   const [sdkReady, setSdkReady] = useState(false);
 
@@ -83,14 +84,33 @@ export default function GoogleAuthButton({ onError }) {
     }
   };
 
+  // Fallback: fetch GOOGLE_CLIENT_ID from backend if VITE_GOOGLE_CLIENT_ID was not baked into build
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) return;
+    if (clientId) return;
+
+    let active = true;
+    fetch(`${API_URL}/auth/google-config`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data?.clientId) {
+          setClientId(data.clientId);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [clientId]);
+
+  useEffect(() => {
+    if (!clientId) return;
 
     const initializeGoogle = () => {
       if (!window.google?.accounts?.id || !buttonContainerRef.current) return;
 
       window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
+        client_id: clientId,
         callback: handleGoogleCredential
       });
 
@@ -125,14 +145,14 @@ export default function GoogleAuthButton({ onError }) {
     script.defer = true;
     script.onload = initializeGoogle;
     document.body.appendChild(script);
-  }, []);
+  }, [clientId]);
 
   const handleFallbackClick = () => {
-    if (!GOOGLE_CLIENT_ID) {
+    if (!clientId) {
       onError?.(
         isHindi
-          ? 'Google Sign-In सेटअप करने के लिए Vercel में VITE_GOOGLE_CLIENT_ID जोड़ें।'
-          : 'Google Sign-In requires VITE_GOOGLE_CLIENT_ID to be configured in environment variables.'
+          ? 'Google Sign-In चालू करने के लिए Vercel (VITE_GOOGLE_CLIENT_ID) या Render (GOOGLE_CLIENT_ID) में अपना Google OAuth Client ID जोड़ें।'
+          : 'To enable Google Sign-In, add your Google OAuth Client ID to Vercel (VITE_GOOGLE_CLIENT_ID) or Render (GOOGLE_CLIENT_ID).'
       );
     }
   };
@@ -153,7 +173,7 @@ export default function GoogleAuthButton({ onError }) {
         </div>
       )}
 
-      {GOOGLE_CLIENT_ID ? (
+      {clientId ? (
         <div className="flex flex-col items-center">
           <div ref={buttonContainerRef} className="w-full flex justify-center min-h-[44px]" />
           {!sdkReady && (
