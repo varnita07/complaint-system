@@ -4,6 +4,7 @@ const router = express.Router();
 const {
     registerUser,
     loginUser,
+    googleLogin,
     sendResetOtp,
     resetPassword
 } = require('../controllers/authController');
@@ -15,6 +16,9 @@ router.post('/register', registerUser);
 
 // User Login
 router.post('/login', loginUser);
+
+// Google OAuth Login
+router.post('/google', googleLogin);
 
 // Send Forgot Password OTP
 router.post('/forgot-password/send-otp', sendResetOtp);

@@ -15,6 +15,7 @@ import {
 
 import civicCareLogo from '../assets/images/civiccare - logo.png';
 import { API_URL } from '../config/api';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 function Login() {
   const navigate = useNavigate();
@@ -390,6 +391,8 @@ function Login() {
             </motion.button>
 
           </form>
+
+          <GoogleAuthButton onError={setError} />
 
           {/* REGISTER LINK */}
 

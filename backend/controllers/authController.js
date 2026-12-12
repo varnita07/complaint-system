@@ -398,9 +398,147 @@ const resetPassword = async (req, res) => {
 };
 
 
+// GOOGLE OAUTH LOGIN / REGISTER
+const googleLogin = async (req, res) => {
+    try {
+        const { credential } = req.body;
+
+        if (!credential) {
+            return res.status(400).json({
+                success: false,
+                message: 'Google credential token is required'
+            });
+        }
+
+        const verifyResponse = await fetch(
+            `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+        );
+
+        const payload = await verifyResponse.json();
+
+        if (!verifyResponse.ok || !payload.email) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid or expired Google token'
+            });
+        }
+
+        if (payload.email_verified !== 'true' && payload.email_verified !== true) {
+            return res.status(401).json({
+                success: false,
+                message: 'Google email is not verified'
+            });
+        }
+
+        if (
+            process.env.GOOGLE_CLIENT_ID &&
+            payload.aud !== process.env.GOOGLE_CLIENT_ID
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: 'Google client ID mismatch'
+            });
+        }
+
+        const email = payload.email.trim().toLowerCase();
+        let user = await User.findOne({ email });
+
+        if (!user) {
+            user = await User.create({
+                name: payload.name || email.split('@')[0],
+                email,
+                password: '',
+                authProvider: 'google',
+                googleId: payload.sub || '',
+                profilePhoto: payload.picture || '',
+                role: 'user'
+            });
+        } else if (!user.googleId && payload.sub) {
+            user.googleId = payload.sub;
+            if (!user.profilePhoto && payload.picture) {
+                user.profilePhoto = payload.picture;
+            }
+            await user.save();
+        }
+
+        // Save login activity
+        try {
+            await LoginActivity.create({
+                user: user._id,
+                name: user.name,
+                email: user.email,
+                loggedInAt: new Date()
+            });
+        } catch (activityError) {
+            console.error('Google Login Activity Error:', activityError.message);
+        }
+
+        // Send Welcome Email on first login
+        if (!user.welcomeEmailSent) {
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject: 'Welcome to CivicCare!',
+                    text: `Hello ${user.name},\n\nWelcome to CivicCare! Your account is active and ready.\n\nCivicCare Team`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; max-width: 540px; margin: auto; padding: 24px; border: 1px solid #E8DCC8; border-radius: 14px; background-color: #FFFDF9;">
+                            <h2 style="color: #355E4B; margin-top: 0;">Welcome to CivicCare, ${user.name}! 🌿</h2>
+                            <p style="color: #513B32; line-height: 1.6;">
+                                Thank you for signing in with Google on <strong>CivicCare</strong>. You can now submit complaints, track real-time progress, and receive updates.
+                            </p>
+                            <p style="color: #806D62; font-size: 13px; margin-top: 20px;">
+                                Warm regards,<br/>
+                                <strong>CivicCare Team</strong>
+                            </p>
+                        </div>
+                    `
+                });
+                user.welcomeEmailSent = true;
+                await user.save();
+            } catch (welcomeEmailError) {
+                console.error('Google Welcome Email Error:', welcomeEmailError.message);
+            }
+        }
+
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: '7d'
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Google login successful!',
+            token,
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                profilePhoto: user.profilePhoto,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error('Google Login Error:', error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: 'Google authentication failed'
+        });
+    }
+};
+
+
 module.exports = {
     registerUser,
     loginUser,
+    googleLogin,
     sendResetOtp,
     resetPassword
 };
