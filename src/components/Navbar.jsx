@@ -74,6 +74,7 @@ function Navbar() {
   const showPublicNav = !currentUser || isHomePage;
 
   return (
+    <>
     <nav className="sticky top-0 z-50 bg-[#FFF3E6]/95 backdrop-blur-md shadow-md border-b border-[#E8DCC8]">
 
       <div className="max-w-7xl mx-auto flex justify-between items-center px-5 md:px-8 py-3">
@@ -176,18 +177,35 @@ function Navbar() {
 
       </div>
 
-      {/* Mobile Navigation */}
+    </nav>
+
+      {/* Mobile Slide-In Side Drawer */}
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden overflow-hidden bg-[#FFF3E6] border-t border-[#E8DCC8]"
-          >
-            <div className="flex flex-col px-6 py-5 gap-4">
+          <div className="md:hidden fixed inset-0 z-[60] flex">
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.25 }}
+              className="w-72 max-w-[82vw] h-full bg-[#FFF3E6] border-r border-[#E8DCC8] shadow-2xl flex flex-col overflow-y-auto"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8DCC8]">
+                <span className="text-lg font-bold text-[#355E4B]">
+                  CivicCare
+                </span>
+                <button
+                  type="button"
+                  onClick={closeMenu}
+                  aria-label="Close navigation menu"
+                  className="rounded-lg p-1.5 text-[#513B32] hover:bg-[#E8DCC8]/50"
+                >
+                  <X size={22} />
+                </button>
+              </div>
+
+              <div className="flex flex-col px-5 py-5 gap-3">
 
               {showPublicNav ? (
                 <>
@@ -220,7 +238,7 @@ function Navbar() {
 
                   {/* Mobile Language Selector */}
 
-                  <div className="flex items-center gap-3 bg-white border border-[#D8C8B5] p-3 rounded-xl">
+                  <div className="flex items-center gap-3 bg-white border border-[#D8C8B5] p-3 rounded-xl mt-2">
 
                     <Languages size={21} className="text-[#355E4B]" />
 
@@ -281,12 +299,20 @@ function Navbar() {
                 </>
               )}
 
-            </div>
-          </motion.div>
+              </div>
+            </motion.aside>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="flex-1 bg-black/35"
+              onClick={closeMenu}
+            />
+          </div>
         )}
       </AnimatePresence>
-
-    </nav>
+    </>
   );
 }
 
