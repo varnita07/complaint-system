@@ -4,7 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { LoaderCircle } from 'lucide-react';
 import { API_URL } from '../config/api';
 
-const ENV_GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const isValidClientId = (id) =>
+  typeof id === 'string' &&
+  id.trim().endsWith('.apps.googleusercontent.com') &&
+  !id.includes('your_google_oauth_client_id');
+
+const rawEnvClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+const ENV_GOOGLE_CLIENT_ID = isValidClientId(rawEnvClientId) ? rawEnvClientId : '';
 
 export default function GoogleAuthButton({ onError }) {
   const navigate = useNavigate();
@@ -92,8 +98,8 @@ export default function GoogleAuthButton({ onError }) {
     fetch(`${API_URL}/auth/google-config`)
       .then((res) => res.json())
       .then((data) => {
-        if (active && data?.clientId) {
-          setClientId(data.clientId);
+        if (active && isValidClientId(data?.clientId)) {
+          setClientId(data.clientId.trim());
         }
       })
       .catch(() => {});

@@ -31,7 +31,7 @@ const registerUser = async (req, res) => {
         }
 
         const existingUser = await User.findOne({
-            email: email.toLowerCase()
+            email: email.trim().toLowerCase()
         });
 
         if (existingUser) {
@@ -44,8 +44,8 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email: email.toLowerCase(),
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
             password: hashedPassword,
             phone: phone || '',
             role: 'user'
@@ -124,40 +124,38 @@ const loginUser = async (req, res) => {
             );
         }
 
-        // SEND WELCOME EMAIL ON FIRST SUCCESSFUL LOGIN
+        // SEND WELCOME EMAIL ON FIRST SUCCESSFUL LOGIN (non-blocking)
         if (!user.welcomeEmailSent) {
-            try {
-                await sendEmail({
-                    to: user.email,
-                    subject: 'Welcome to CivicCare!',
-                    text: `Hello ${user.name},\n\nWelcome to CivicCare! Your account is active and ready. You can now submit complaints, track real-time progress, and receive updates.\n\nThank you for helping improve your community!\nCivicCare Team`,
-                    html: `
-                        <div style="font-family: Arial, sans-serif; max-width: 540px; margin: auto; padding: 24px; border: 1px solid #E8DCC8; border-radius: 14px; background-color: #FFFDF9;">
-                            <h2 style="color: #355E4B; margin-top: 0;">Welcome to CivicCare, ${user.name}! 🌿</h2>
-                            <p style="color: #513B32; line-height: 1.6;">
-                                Thank you for logging into <strong>CivicCare</strong> for the first time. Your voice matters, and we are here to help connect your civic concerns with the right authorities.
-                            </p>
-                            <ul style="color: #513B32; line-height: 1.8;">
-                                <li>Submit civic complaints with photos &amp; live GPS location</li>
-                                <li>Track complaint status in real time</li>
-                                <li>Receive instant notifications on updates</li>
-                            </ul>
-                            <p style="color: #806D62; font-size: 13px; margin-top: 20px;">
-                                Warm regards,<br/>
-                                <strong>CivicCare Team</strong>
-                            </p>
-                        </div>
-                    `
-                });
+            user.welcomeEmailSent = true;
+            user.save().catch(() => {});
 
-                user.welcomeEmailSent = true;
-                await user.save();
-            } catch (welcomeEmailError) {
+            sendEmail({
+                to: user.email,
+                subject: 'Welcome to CivicCare!',
+                text: `Hello ${user.name},\n\nWelcome to CivicCare! Your account is active and ready. You can now submit complaints, track real-time progress, and receive updates.\n\nThank you for helping improve your community!\nCivicCare Team`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 540px; margin: auto; padding: 24px; border: 1px solid #E8DCC8; border-radius: 14px; background-color: #FFFDF9;">
+                        <h2 style="color: #355E4B; margin-top: 0;">Welcome to CivicCare, ${user.name}! 🌿</h2>
+                        <p style="color: #513B32; line-height: 1.6;">
+                            Thank you for logging into <strong>CivicCare</strong> for the first time. Your voice matters, and we are here to help connect your civic concerns with the right authorities.
+                        </p>
+                        <ul style="color: #513B32; line-height: 1.8;">
+                            <li>Submit civic complaints with photos &amp; live GPS location</li>
+                            <li>Track complaint status in real time</li>
+                            <li>Receive instant notifications on updates</li>
+                        </ul>
+                        <p style="color: #806D62; font-size: 13px; margin-top: 20px;">
+                            Warm regards,<br/>
+                            <strong>CivicCare Team</strong>
+                        </p>
+                    </div>
+                `
+            }).catch((welcomeEmailError) => {
                 console.error(
                     'Welcome Email Error:',
                     welcomeEmailError.message
                 );
-            }
+            });
         }
 
         // GENERATE JWT TOKEN
@@ -399,10 +397,16 @@ const resetPassword = async (req, res) => {
 
 
 // GOOGLE OAUTH CONFIG (Public Client ID)
+const isValidGoogleClientId = (id) =>
+    typeof id === 'string' &&
+    id.trim().endsWith('.apps.googleusercontent.com') &&
+    !id.includes('your_google_oauth_client_id');
+
 const getGoogleConfig = (req, res) => {
+    const rawId = (process.env.GOOGLE_CLIENT_ID || '').trim();
     return res.status(200).json({
         success: true,
-        clientId: process.env.GOOGLE_CLIENT_ID || ''
+        clientId: isValidGoogleClientId(rawId) ? rawId : ''
     });
 };
 
@@ -439,9 +443,10 @@ const googleLogin = async (req, res) => {
             });
         }
 
+        const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
         if (
-            process.env.GOOGLE_CLIENT_ID &&
-            payload.aud !== process.env.GOOGLE_CLIENT_ID
+            isValidGoogleClientId(configuredClientId) &&
+            payload.aud !== configuredClientId
         ) {
             return res.status(401).json({
                 success: false,
@@ -482,31 +487,30 @@ const googleLogin = async (req, res) => {
             console.error('Google Login Activity Error:', activityError.message);
         }
 
-        // Send Welcome Email on first login
+        // Send Welcome Email on first login (non-blocking)
         if (!user.welcomeEmailSent) {
-            try {
-                await sendEmail({
-                    to: user.email,
-                    subject: 'Welcome to CivicCare!',
-                    text: `Hello ${user.name},\n\nWelcome to CivicCare! Your account is active and ready.\n\nCivicCare Team`,
-                    html: `
-                        <div style="font-family: Arial, sans-serif; max-width: 540px; margin: auto; padding: 24px; border: 1px solid #E8DCC8; border-radius: 14px; background-color: #FFFDF9;">
-                            <h2 style="color: #355E4B; margin-top: 0;">Welcome to CivicCare, ${user.name}! 🌿</h2>
-                            <p style="color: #513B32; line-height: 1.6;">
-                                Thank you for signing in with Google on <strong>CivicCare</strong>. You can now submit complaints, track real-time progress, and receive updates.
-                            </p>
-                            <p style="color: #806D62; font-size: 13px; margin-top: 20px;">
-                                Warm regards,<br/>
-                                <strong>CivicCare Team</strong>
-                            </p>
-                        </div>
-                    `
-                });
-                user.welcomeEmailSent = true;
-                await user.save();
-            } catch (welcomeEmailError) {
+            user.welcomeEmailSent = true;
+            user.save().catch(() => {});
+
+            sendEmail({
+                to: user.email,
+                subject: 'Welcome to CivicCare!',
+                text: `Hello ${user.name},\n\nWelcome to CivicCare! Your account is active and ready.\n\nCivicCare Team`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; max-width: 540px; margin: auto; padding: 24px; border: 1px solid #E8DCC8; border-radius: 14px; background-color: #FFFDF9;">
+                        <h2 style="color: #355E4B; margin-top: 0;">Welcome to CivicCare, ${user.name}! 🌿</h2>
+                        <p style="color: #513B32; line-height: 1.6;">
+                            Thank you for signing in with Google on <strong>CivicCare</strong>. You can now submit complaints, track real-time progress, and receive updates.
+                        </p>
+                        <p style="color: #806D62; font-size: 13px; margin-top: 20px;">
+                            Warm regards,<br/>
+                            <strong>CivicCare Team</strong>
+                        </p>
+                    </div>
+                `
+            }).catch((welcomeEmailError) => {
                 console.error('Google Welcome Email Error:', welcomeEmailError.message);
-            }
+            });
         }
 
         const token = jwt.sign(
