@@ -30,6 +30,7 @@ import {
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
 import { API_URL as API_BASE, BACKEND_URL } from '../config/api';
+import civicCareLogo from '../assets/images/civiccare - logo.png';
 
 const API_URL = `${API_BASE}/complaints/my-complaints`;
 const PROFILE_API = `${API_BASE}/profile/me`;
@@ -343,9 +344,11 @@ function UserDashboard() {
       {/* Mobile Drawer Toggle Bar */}
       <div className="md:hidden flex items-center justify-between bg-[#FFFDF9] border-b border-[#E8DCC8] px-4 py-3">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="bg-[#C8D9D0] p-2 rounded-xl">
-            <ShieldCheck size={21} className="text-[#355E4B]" />
-          </div>
+          <img
+            src={civicCareLogo}
+            alt="CivicCare Logo"
+            className="w-9 h-9 object-contain rounded-xl"
+          />
           <span className="font-bold text-[#513B32] text-base">
             CivicCare
           </span>
@@ -368,9 +371,11 @@ function UserDashboard() {
           <aside className="w-72 max-w-[82vw] bg-[#FFFDF9] border-r border-[#E8DCC8] p-5 flex flex-col h-full overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-6">
               <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5">
-                <div className="bg-[#C8D9D0] p-2.5 rounded-xl">
-                  <ShieldCheck size={24} className="text-[#355E4B]" />
-                </div>
+                <img
+                  src={civicCareLogo}
+                  alt="CivicCare Logo"
+                  className="w-10 h-10 object-contain rounded-xl"
+                />
                 <div>
                   <h2 className="text-lg font-bold text-[#513B32]">CivicCare</h2>
                   <p className="text-[11px] text-[#8B776C]">{t('citizenServicePortal')}</p>
@@ -436,9 +441,11 @@ function UserDashboard() {
       <aside className="hidden md:flex md:flex-col w-64 shrink-0 bg-[#FFFDF9] border-r border-[#E8DCC8] p-6 min-h-screen">
 
         <Link to="/" className="flex items-center gap-3 mb-8">
-          <div className="bg-[#C8D9D0] p-3 rounded-2xl">
-            <ShieldCheck size={28} className="text-[#355E4B]" />
-          </div>
+          <img
+            src={civicCareLogo}
+            alt="CivicCare Logo"
+            className="w-12 h-12 object-contain rounded-xl"
+          />
 
           <div>
             <h2 className="text-xl font-bold text-[#513B32]">

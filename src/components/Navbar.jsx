@@ -192,9 +192,16 @@ function Navbar() {
               className="w-72 max-w-[82vw] h-full bg-[#FFF3E6] border-r border-[#E8DCC8] shadow-2xl flex flex-col overflow-y-auto"
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8DCC8]">
-                <span className="text-lg font-bold text-[#355E4B]">
-                  CivicCare
-                </span>
+                <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5">
+                  <img
+                    src={civicCareLogo}
+                    alt="CivicCare Logo"
+                    className="w-10 h-10 object-contain rounded-lg"
+                  />
+                  <span className="text-lg font-bold text-[#355E4B]">
+                    CivicCare
+                  </span>
+                </Link>
                 <button
                   type="button"
                   onClick={closeMenu}

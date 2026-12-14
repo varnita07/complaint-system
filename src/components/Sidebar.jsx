@@ -16,9 +16,9 @@ import {
   Flame,
   BrainCircuit,
   Database,
-  LogOut,
-  ShieldCheck
+  LogOut
 } from 'lucide-react';
+import civicCareLogo from '../assets/images/civiccare - logo.png';
 
 function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -126,10 +126,11 @@ function Sidebar() {
 
         <div className="flex items-center gap-3">
 
-          <div className="bg-white p-2 rounded-xl shadow-sm">
-            <ShieldCheck
-              size={27}
-              className="text-[#355E4B]"
+          <div className="bg-white p-1.5 rounded-xl shadow-sm">
+            <img
+              src={civicCareLogo}
+              alt="CivicCare Logo"
+              className="w-9 h-9 object-contain rounded-lg"
             />
           </div>
 
@@ -262,11 +263,12 @@ function Sidebar() {
 
       <div className="md:hidden flex items-center justify-between bg-[#DCE8DF] px-5 py-4 shadow-sm">
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
 
-          <ShieldCheck
-            size={25}
-            className="text-[#355E4B]"
+          <img
+            src={civicCareLogo}
+            alt="CivicCare Logo"
+            className="w-8 h-8 object-contain rounded-lg bg-white p-0.5"
           />
 
           <span className="text-xl font-bold text-[#355E4B]">
