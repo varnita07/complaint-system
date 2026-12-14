@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const sendEmail = require('../utils/emailService');
+const createNotification = require('../utils/createNotification');
 
 // Hash OTP before storing it in MongoDB
 const hashOtp = (otp) => {
@@ -124,10 +125,17 @@ const loginUser = async (req, res) => {
             );
         }
 
-        // SEND WELCOME EMAIL ON FIRST SUCCESSFUL LOGIN (non-blocking)
+        // SEND WELCOME EMAIL & IN-APP NOTIFICATION ON FIRST SUCCESSFUL LOGIN (non-blocking)
         if (!user.welcomeEmailSent) {
             user.welcomeEmailSent = true;
             user.save().catch(() => {});
+
+            createNotification({
+                userId: user._id,
+                title: `Welcome to CivicCare, ${user.name}!`,
+                message: 'Your account is active. You can submit complaints, track progress, and use Nearby Alerts.',
+                type: 'General'
+            }).catch(() => {});
 
             sendEmail({
                 to: user.email,
@@ -499,10 +507,17 @@ const googleLogin = async (req, res) => {
             console.error('Google Login Activity Error:', activityError.message);
         }
 
-        // Send Welcome Email on first login (non-blocking)
+        // Send Welcome Email & In-App Notification on first login (non-blocking)
         if (!user.welcomeEmailSent) {
             user.welcomeEmailSent = true;
             user.save().catch(() => {});
+
+            createNotification({
+                userId: user._id,
+                title: `Welcome to CivicCare, ${user.name}!`,
+                message: 'Your account is active. You can submit complaints, track progress, and use Nearby Alerts.',
+                type: 'General'
+            }).catch(() => {});
 
             sendEmail({
                 to: user.email,

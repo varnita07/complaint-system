@@ -70,6 +70,29 @@ const sendViaResend = async ({ to, subject, text, html }) => {
     return await response.json();
 };
 
+const sendViaWebhook = async ({ to, subject, text, html }) => {
+    const response = await fetch(process.env.EMAIL_WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            to,
+            subject,
+            text,
+            html,
+            secret: process.env.EMAIL_WEBHOOK_SECRET || ''
+        })
+    });
+
+    if (!response.ok) {
+        const errBody = await response.text();
+        throw new Error(`Email webhook error (${response.status}): ${errBody}`);
+    }
+
+    return await response.json().catch(() => ({ ok: true }));
+};
+
 const sendEmail = async ({ to, subject, text, html }) => {
     // 1. Prefer HTTPS Email APIs on cloud hosts (Render Free Tier blocks SMTP ports 25/465/587)
     if (process.env.BREVO_API_KEY) {
@@ -78,6 +101,10 @@ const sendEmail = async ({ to, subject, text, html }) => {
 
     if (process.env.RESEND_API_KEY) {
         return await sendViaResend({ to, subject, text, html });
+    }
+
+    if (process.env.EMAIL_WEBHOOK_URL) {
+        return await sendViaWebhook({ to, subject, text, html });
     }
 
     // 2. Fallback to SMTP (works locally or on hosts allowing outbound SMTP)
