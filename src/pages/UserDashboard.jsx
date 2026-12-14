@@ -23,7 +23,9 @@ import {
   LocateFixed,
   Radio,
   ExternalLink,
-  Database
+  Database,
+  Menu,
+  X
 } from 'lucide-react';
 import { getPriorityBadgeStyle } from '../utils/complaintHelpers';
 
@@ -39,6 +41,7 @@ function UserDashboard() {
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Nearby Complaint Alerts State
   const [nearbyRadius, setNearbyRadius] = useState(5);
@@ -335,10 +338,102 @@ function UserDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF3E6] flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#FFF3E6] md:flex">
 
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-[#FFFDF9] border-r border-[#E8DCC8] p-5 md:p-6 md:min-h-screen">
+      {/* Mobile Drawer Toggle Bar */}
+      <div className="md:hidden flex items-center justify-between bg-[#FFFDF9] border-b border-[#E8DCC8] px-4 py-3">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="bg-[#C8D9D0] p-2 rounded-xl">
+            <ShieldCheck size={21} className="text-[#355E4B]" />
+          </div>
+          <span className="font-bold text-[#513B32] text-base">
+            CivicCare
+          </span>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open side menu"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#E5EEE8] px-3 py-2 text-xs font-bold text-[#355E4B]"
+        >
+          <Menu size={18} />
+          <span>{t('mainMenu')}</span>
+        </button>
+      </div>
+
+      {/* Mobile Slide-In Left Sidebar Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden fixed inset-0 z-50 flex">
+          <aside className="w-72 max-w-[82vw] bg-[#FFFDF9] border-r border-[#E8DCC8] p-5 flex flex-col h-full overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between mb-6">
+              <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2.5">
+                <div className="bg-[#C8D9D0] p-2.5 rounded-xl">
+                  <ShieldCheck size={24} className="text-[#355E4B]" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-[#513B32]">CivicCare</h2>
+                  <p className="text-[11px] text-[#8B776C]">{t('citizenServicePortal')}</p>
+                </div>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close side menu"
+                className="rounded-lg p-1.5 text-[#513B32] hover:bg-[#F4E8DC]"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p className="text-xs font-bold uppercase tracking-widest text-[#A28D80] mb-3">
+              {t('mainMenu')}
+            </p>
+
+            <nav className="flex flex-col gap-2">
+              {sidebarLinks.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition ${
+                      index === 0
+                        ? 'bg-[#E5EEE8] text-[#355E4B]'
+                        : 'text-[#715D52] hover:bg-[#F4E8DC]'
+                    }`}
+                  >
+                    <Icon size={19} />
+                    <span className="text-sm font-medium">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLogout();
+              }}
+              className="mt-auto flex items-center gap-3 px-4 py-3 text-[#A34D3D] bg-[#F5DDD5]/50 hover:bg-[#F5DDD5] rounded-xl transition w-full font-semibold"
+            >
+              <LogOut size={19} />
+              <span className="text-sm">{t('logout')}</span>
+            </button>
+          </aside>
+
+          <div
+            className="flex-1 bg-black/35"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        </div>
+      )}
+
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden md:flex md:flex-col w-64 shrink-0 bg-[#FFFDF9] border-r border-[#E8DCC8] p-6 min-h-screen">
 
         <Link to="/" className="flex items-center gap-3 mb-8">
           <div className="bg-[#C8D9D0] p-3 rounded-2xl">
@@ -360,7 +455,7 @@ function UserDashboard() {
           {t('mainMenu')}
         </p>
 
-        <nav className="flex flex-row md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0">
+        <nav className="flex flex-col gap-2">
           {sidebarLinks.map((item, index) => {
             const Icon = item.icon;
 
@@ -384,7 +479,7 @@ function UserDashboard() {
           })}
         </nav>
 
-        <div className="hidden md:block mt-10 bg-[#F4B8A4]/30 rounded-2xl p-4">
+        <div className="mt-10 bg-[#F4B8A4]/30 rounded-2xl p-4">
           <div className="text-3xl mb-2">🌷</div>
 
           <h3 className="font-bold text-[#513B32] text-sm">
@@ -398,7 +493,7 @@ function UserDashboard() {
 
         <button
           onClick={handleLogout}
-          className="hidden md:flex items-center gap-3 px-4 py-3 mt-8 text-[#715D52] hover:bg-[#F4E8DC] rounded-xl transition w-full"
+          className="flex items-center gap-3 px-4 py-3 mt-auto pt-6 text-[#715D52] hover:bg-[#F4E8DC] rounded-xl transition w-full"
         >
           <LogOut size={19} />
           <span className="text-sm">{t('logout')}</span>
