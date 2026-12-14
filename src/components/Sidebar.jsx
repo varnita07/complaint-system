@@ -122,29 +122,21 @@ function Sidebar() {
     <>
       {/* Sidebar Branding */}
 
-      <div className="px-5 pt-7 pb-5">
+      <div className="px-5 pt-6 pb-4">
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col items-center text-center gap-2">
 
-          <div className="bg-white p-1.5 rounded-xl shadow-sm">
+          <div className="bg-white p-2 rounded-2xl shadow-sm">
             <img
               src={civicCareLogo}
               alt="CivicCare Logo"
-              className="w-9 h-9 object-contain rounded-lg"
+              className="h-20 w-auto object-contain rounded-xl"
             />
           </div>
 
-          <div>
-
-            <h2 className="text-xl font-bold text-[#355E4B]">
-              CivicCare
-            </h2>
-
-            <p className="text-xs text-[#78665B]">
-              {isHindi ? 'एडमिन पैनल' : 'Admin Panel'}
-            </p>
-
-          </div>
+          <p className="text-xs font-semibold text-[#78665B]">
+            {isHindi ? 'एडमिन पैनल' : 'Admin Panel'}
+          </p>
 
         </div>
 
@@ -263,17 +255,13 @@ function Sidebar() {
 
       <div className="md:hidden flex items-center justify-between bg-[#DCE8DF] px-5 py-4 shadow-sm">
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center">
 
           <img
             src={civicCareLogo}
             alt="CivicCare Logo"
-            className="w-8 h-8 object-contain rounded-lg bg-white p-0.5"
+            className="h-12 w-auto object-contain rounded-xl bg-white p-1"
           />
-
-          <span className="text-xl font-bold text-[#355E4B]">
-            CivicCare
-          </span>
 
         </div>
 
