@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import civicCareLogo from '../assets/images/civiccare - logo.png';
+import registerCharacter from '../assets/images/register-character.jpg';
 import { API_URL } from '../config/api';
 import GoogleAuthButton from '../components/GoogleAuthButton';
 
@@ -170,9 +171,13 @@ function Register() {
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 3, repeat: Infinity }}
-                className="mx-auto flex h-40 w-40 items-center justify-center rounded-full bg-[#FFFDF9] text-8xl shadow-xl"
+                className="mx-auto flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border-4 border-[#FFFDF9] bg-[#FFFDF9] shadow-xl"
               >
-                👩🏻‍💻
+                <img
+                  src={registerCharacter}
+                  alt="CivicCare Register Character"
+                  className="h-full w-full object-cover"
+                />
               </motion.div>
 
               <h1 className="mt-9 text-3xl font-extrabold leading-tight text-[#355E4B] md:text-4xl">
