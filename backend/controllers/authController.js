@@ -272,7 +272,8 @@ const sendResetOtp = async (req, res) => {
 
             return res.status(500).json({
                 success: false,
-                message: 'Unable to send OTP email. Please try again later.'
+                message: 'Unable to send OTP email. Please try again later.',
+                detail: emailError.message
             });
         }
 

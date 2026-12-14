@@ -71,10 +71,12 @@ const sendViaResend = async ({ to, subject, text, html }) => {
 };
 
 const sendViaWebhook = async ({ to, subject, text, html }) => {
-    const response = await fetch(process.env.EMAIL_WEBHOOK_URL, {
+    const webhookUrl = (process.env.EMAIL_WEBHOOK_URL || '').trim().replace(/^["']|["']$/g, '');
+    const response = await fetch(webhookUrl, {
         method: 'POST',
+        redirect: 'follow',
         headers: {
-            'Content-Type': 'application/json'
+            'Content-Type': 'text/plain;charset=utf-8'
         },
         body: JSON.stringify({
             to,
@@ -85,12 +87,21 @@ const sendViaWebhook = async ({ to, subject, text, html }) => {
         })
     });
 
+    const bodyText = await response.text().catch(() => '');
+
     if (!response.ok) {
-        const errBody = await response.text();
-        throw new Error(`Email webhook error (${response.status}): ${errBody}`);
+        throw new Error(`Email webhook error (${response.status}): ${bodyText.slice(0, 150)}`);
     }
 
-    return await response.json().catch(() => ({ ok: true }));
+    if (bodyText.includes('accounts.google.com') || bodyText.includes('Sign in')) {
+        throw new Error('Google Apps Script requires "Who has access: Anyone" in deployment settings.');
+    }
+
+    try {
+        return JSON.parse(bodyText);
+    } catch {
+        return { ok: true };
+    }
 };
 
 const sendEmail = async ({ to, subject, text, html }) => {
