@@ -397,13 +397,23 @@ const resetPassword = async (req, res) => {
 
 
 // GOOGLE OAUTH CONFIG (Public Client ID)
-const isValidGoogleClientId = (id) =>
-    typeof id === 'string' &&
-    id.trim().endsWith('.apps.googleusercontent.com') &&
-    !id.includes('your_google_oauth_client_id');
+const cleanGoogleClientId = (id) =>
+    typeof id === 'string'
+        ? id.trim().replace(/^["']|["']$/g, '').trim()
+        : '';
+
+const isValidGoogleClientId = (id) => {
+    const cleaned = cleanGoogleClientId(id);
+    return (
+        cleaned.endsWith('.apps.googleusercontent.com') &&
+        !cleaned.includes('your_google_oauth_client_id')
+    );
+};
 
 const getGoogleConfig = (req, res) => {
-    const rawId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+    const rawId = cleanGoogleClientId(
+        process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || ''
+    );
     return res.status(200).json({
         success: true,
         clientId: isValidGoogleClientId(rawId) ? rawId : ''
@@ -443,7 +453,9 @@ const googleLogin = async (req, res) => {
             });
         }
 
-        const configuredClientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
+        const configuredClientId = cleanGoogleClientId(
+            process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || ''
+        );
         if (
             isValidGoogleClientId(configuredClientId) &&
             payload.aud !== configuredClientId
